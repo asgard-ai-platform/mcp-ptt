@@ -1,4 +1,4 @@
-"""PTT read-only tools backed by PyPtt."""
+"""PTT read-only tools backed by selectable connectors."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from typing import Annotated, Any
 from pydantic import Field
 
 from app import mcp
-from connectors.pyptt_client import fetch_article, list_latest_posts, search_latest_by_keyword
+from connectors.client import fetch_article, list_latest_posts, search_latest_by_keyword
 
 
 @mcp.tool()
