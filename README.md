@@ -46,11 +46,12 @@ Default env:
   - `request`: normalized inputs
   - `response`: `{"board": str, "posts": list[dict]}`
 
-### `article_detail(board, aid=None, index=None)`
+### `article_detail(board, aid=None, index=None, include_messages=True)`
 
 - Input:
   - `board` required
   - exactly one of `aid` or `index`
+  - `include_messages` controls push message payload
 - Note:
   - `web` connector currently supports `aid` path only
   - `pyptt` connector supports `aid` or `index`

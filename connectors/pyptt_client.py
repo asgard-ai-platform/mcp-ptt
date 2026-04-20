@@ -30,8 +30,15 @@ def list_latest_posts(board: str, limit: int, offset: int) -> dict[str, Any]:
     )
 
 
-def fetch_article(board: str, *, aid: str | None = None, index: int | None = None) -> dict[str, Any]:
+def fetch_article(
+    board: str,
+    *,
+    aid: str | None = None,
+    index: int | None = None,
+    include_messages: bool = True,
+) -> dict[str, Any]:
     """Fetch a single article by aid or index."""
+    _ = include_messages
     return _run_with_client(
         lambda api, _: {
             "board": board,

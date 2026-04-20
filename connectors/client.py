@@ -18,9 +18,20 @@ def list_latest_posts(board: str, limit: int, offset: int) -> dict[str, Any]:
     return connector.list_latest_posts(board=board, limit=limit, offset=offset)
 
 
-def fetch_article(board: str, *, aid: str | None = None, index: int | None = None) -> dict[str, Any]:
+def fetch_article(
+    board: str,
+    *,
+    aid: str | None = None,
+    index: int | None = None,
+    include_messages: bool = True,
+) -> dict[str, Any]:
     connector = _get_connector()
-    return connector.fetch_article(board=board, aid=aid, index=index)
+    return connector.fetch_article(
+        board=board,
+        aid=aid,
+        index=index,
+        include_messages=include_messages,
+    )
 
 
 def search_latest_by_keyword(board: str, keyword: str) -> dict[str, Any]:

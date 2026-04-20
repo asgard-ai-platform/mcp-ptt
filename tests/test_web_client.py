@@ -56,3 +56,77 @@ def test_search_latest_by_keyword_when_empty(monkeypatch):
 def test_fetch_article_rejects_index_for_web():
     with pytest.raises(ValueError, match="supports aid only"):
         web_client.fetch_article("Python", index=123)
+
+
+def test_fetch_article_includes_push_messages(monkeypatch):
+    article_html = """
+    <html><body>
+      <div id="main-content">
+        <div class="article-metaline">
+          <span class="article-meta-tag">作者</span>
+          <span class="article-meta-value">alice</span>
+        </div>
+        <div class="article-metaline">
+          <span class="article-meta-tag">標題</span>
+          <span class="article-meta-value">[測試] title</span>
+        </div>
+        <div class="article-metaline">
+          <span class="article-meta-tag">時間</span>
+          <span class="article-meta-value">Mon Apr 14 00:00:00 2026</span>
+        </div>
+        內文一
+        <div class="push">
+          <span class="push-tag">推 </span>
+          <span class="push-userid">bob</span>
+          <span class="push-content">: 好文</span>
+          <span class="push-ipdatetime">04/14 00:01</span>
+        </div>
+      </div>
+    </body></html>
+    """
+    monkeypatch.setattr(
+        web_client.requests,
+        "get",
+        lambda *args, **kwargs: SimpleNamespace(
+            text=article_html,
+            raise_for_status=lambda: None,
+        ),
+    )
+
+    result = web_client.fetch_article("Python", aid="M.1.AAA", include_messages=True)
+    assert result["article"]["message_count"]["all"] == 1
+    assert result["article"]["messages"][0]["push_userid"] == "bob"
+
+
+def test_fetch_article_excludes_messages_when_disabled(monkeypatch):
+    article_html = """
+    <html><body>
+      <div id="main-content">
+        <div class="article-metaline">
+          <span class="article-meta-tag">作者</span>
+          <span class="article-meta-value">alice</span>
+        </div>
+        <div class="article-metaline">
+          <span class="article-meta-tag">標題</span>
+          <span class="article-meta-value">[測試] title</span>
+        </div>
+        <div class="article-metaline">
+          <span class="article-meta-tag">時間</span>
+          <span class="article-meta-value">Mon Apr 14 00:00:00 2026</span>
+        </div>
+        內文二
+      </div>
+    </body></html>
+    """
+    monkeypatch.setattr(
+        web_client.requests,
+        "get",
+        lambda *args, **kwargs: SimpleNamespace(
+            text=article_html,
+            raise_for_status=lambda: None,
+        ),
+    )
+
+    result = web_client.fetch_article("Python", aid="M.1.BBB", include_messages=False)
+    assert "messages" not in result["article"]
+    assert "message_count" not in result["article"]

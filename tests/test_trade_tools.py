@@ -28,7 +28,11 @@ def test_search_keyword_validates_keyword():
 def test_article_detail_by_index(monkeypatch):
     monkeypatch.setattr(
         "tools.ptt_tools.fetch_article",
-        lambda board, aid=None, index=None: {"board": board, "article": {"index": index}},
+        lambda board, aid=None, index=None, include_messages=True: {
+            "board": board,
+            "article": {"index": index, "messages_included": include_messages},
+        },
     )
-    result = ptt_tools.article_detail("Python", index=88)
+    result = ptt_tools.article_detail("Python", index=88, include_messages=False)
     assert result["response"]["article"]["index"] == 88
+    assert result["response"]["article"]["messages_included"] is False

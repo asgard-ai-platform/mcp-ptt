@@ -21,10 +21,14 @@ def test_boards_latest_smoke(monkeypatch):
 def test_article_detail_smoke(monkeypatch):
     monkeypatch.setattr(
         "tools.ptt_tools.fetch_article",
-        lambda board, aid=None, index=None: {"board": board, "article": {"aid": aid, "index": index}},
+        lambda board, aid=None, index=None, include_messages=True: {
+            "board": board,
+            "article": {"aid": aid, "index": index, "messages_included": include_messages},
+        },
     )
-    result = ptt_tools.article_detail("Python", aid="1ABCDEF")
+    result = ptt_tools.article_detail("Python", aid="1ABCDEF", include_messages=False)
     assert result["response"]["article"]["aid"] == "1ABCDEF"
+    assert result["response"]["article"]["messages_included"] is False
 
 
 def test_search_keyword_smoke(monkeypatch):

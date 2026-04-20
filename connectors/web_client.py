@@ -62,7 +62,13 @@ def list_latest_posts(board: str, limit: int, offset: int) -> dict[str, Any]:
     }
 
 
-def fetch_article(board: str, *, aid: str | None = None, index: int | None = None) -> dict[str, Any]:
+def fetch_article(
+    board: str,
+    *,
+    aid: str | None = None,
+    index: int | None = None,
+    include_messages: bool = True,
+) -> dict[str, Any]:
     """Fetch one article by aid from PTT web pages."""
     if aid is None and index is None:
         raise ValueError("Provide one of aid or index")
@@ -78,26 +84,34 @@ def fetch_article(board: str, *, aid: str | None = None, index: int | None = Non
 
     author, title, date = _parse_article_meta(main_content)
 
+    push_nodes = list(main_content.select("div.push"))
+    messages, message_count = _parse_push_messages(push_nodes)
+
     # remove meta/push blocks before assembling content
     for node in main_content.select("div.article-metaline"):
         node.extract()
     for node in main_content.select("div.article-metaline-right"):
         node.extract()
-    for node in main_content.select("div.push"):
+    for node in push_nodes:
         node.extract()
 
     text_parts = [chunk.strip() for chunk in main_content.stripped_strings if chunk.strip()]
     content = "\n".join(text_parts)
+    article: dict[str, Any] = {
+        "aid": aid,
+        "author": author,
+        "content": content,
+        "date": date,
+        "title": title,
+        "url": f"{PTT_WEB_BASE_URL}/bbs/{board}/{aid}.html",
+    }
+    if include_messages:
+        article["message_count"] = message_count
+        article["messages"] = messages
+
     return {
         "board": board,
-        "article": {
-            "aid": aid,
-            "author": author,
-            "content": content,
-            "date": date,
-            "title": title,
-            "url": f"{PTT_WEB_BASE_URL}/bbs/{board}/{aid}.html",
-        },
+        "article": article,
         "source": "web",
     }
 
@@ -111,7 +125,7 @@ def search_latest_by_keyword(board: str, keyword: str) -> dict[str, Any]:
     if candidate is None or candidate.article_id is None:
         raise RuntimeError(f"No article matched keyword '{keyword}' on board '{board}'")
 
-    detail = fetch_article(board, aid=candidate.article_id)
+    detail = fetch_article(board, aid=candidate.article_id, include_messages=False)
     return {
         "board": board,
         "keyword": keyword,
@@ -197,3 +211,42 @@ def _parse_article_meta(main_content: BeautifulSoup) -> tuple[str, str, str]:
         elif tag == "時間":
             date = value
     return author, title, date
+
+
+def _parse_push_messages(push_nodes: list[Any]) -> tuple[list[dict[str, str]], dict[str, int]]:
+    pushes: list[dict[str, str]] = []
+    push_count = 0
+    boo_count = 0
+    neutral_count = 0
+
+    for node in push_nodes:
+        tag = _safe_text(node.select_one("span.push-tag"))
+        user_id = _safe_text(node.select_one("span.push-userid"))
+        content = _safe_text(node.select_one("span.push-content"))
+        if content.startswith(":"):
+            content = content[1:].strip()
+        ip_datetime = _safe_text(node.select_one("span.push-ipdatetime"))
+
+        if tag == "推":
+            push_count += 1
+        elif tag == "噓":
+            boo_count += 1
+        else:
+            neutral_count += 1
+
+        pushes.append(
+            {
+                "push_tag": tag,
+                "push_userid": user_id,
+                "push_content": content,
+                "push_ipdatetime": ip_datetime,
+            }
+        )
+
+    return pushes, {
+        "all": len(pushes),
+        "count": push_count - boo_count,
+        "push": push_count,
+        "boo": boo_count,
+        "neutral": neutral_count,
+    }

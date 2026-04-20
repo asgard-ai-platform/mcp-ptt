@@ -33,6 +33,10 @@ def article_detail(
     board: Annotated[str, Field(description="PTT board name, e.g. Python")],
     aid: Annotated[str | None, Field(default=None, description="Article AID")] = None,
     index: Annotated[int | None, Field(default=None, ge=1, description="Article index in board")] = None,
+    include_messages: Annotated[
+        bool,
+        Field(default=True, description="Whether to include push messages in response"),
+    ] = True,
 ) -> dict[str, Any]:
     """Read article detail by aid or index."""
     board_name = board.strip()
@@ -46,9 +50,19 @@ def article_detail(
     if aid is not None and not aid_value:
         raise ValueError("aid cannot be empty")
 
-    data = fetch_article(board=board_name, aid=aid_value, index=index)
+    data = fetch_article(
+        board=board_name,
+        aid=aid_value,
+        index=index,
+        include_messages=include_messages,
+    )
     return {
-        "request": {"board": board_name, "aid": aid_value, "index": index},
+        "request": {
+            "board": board_name,
+            "aid": aid_value,
+            "index": index,
+            "include_messages": include_messages,
+        },
         "response": data,
     }
 
