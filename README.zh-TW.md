@@ -8,6 +8,8 @@
 [![GitHub last commit](https://img.shields.io/github/last-commit/asgard-ai-platform/mcp-ptt)](https://github.com/asgard-ai-platform/mcp-ptt/commits/main)
 [![MCP](https://img.shields.io/badge/MCP-compatible-blue)](https://modelcontextprotocol.io/)
 
+[English](README.md)
+
 適用於 PTT 唯讀工作流程的 MCP 伺服器，提供兩種可切換的連接器。
 
 ## 功能特色
