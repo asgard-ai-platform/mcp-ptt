@@ -1,8 +1,18 @@
-# mcp-ptt
+# MCP PTT
+
+[![PyPI version](https://img.shields.io/pypi/v/mcp-ptt)](https://pypi.org/project/mcp-ptt/)
+[![Python versions](https://img.shields.io/pypi/pyversions/mcp-ptt)](https://pypi.org/project/mcp-ptt/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![GitHub stars](https://img.shields.io/github/stars/asgard-ai-platform/mcp-ptt)](https://github.com/asgard-ai-platform/mcp-ptt/stargazers)
+[![GitHub issues](https://img.shields.io/github/issues/asgard-ai-platform/mcp-ptt)](https://github.com/asgard-ai-platform/mcp-ptt/issues)
+[![GitHub last commit](https://img.shields.io/github/last-commit/asgard-ai-platform/mcp-ptt)](https://github.com/asgard-ai-platform/mcp-ptt/commits/main)
+[![MCP](https://img.shields.io/badge/MCP-compatible-blue)](https://modelcontextprotocol.io/)
+
+[繁體中文](README.zh-TW.md)
 
 MCP server for PTT read-only workflows with two selectable connectors.
 
-## Features
+## What This Does
 
 - `boards_latest`: list latest posts from a board
 - `article_detail`: fetch one article by `aid` or `index`
@@ -11,9 +21,19 @@ MCP server for PTT read-only workflows with two selectable connectors.
 - Optional connector `pyptt` (requires login for many operations)
 - Guest defaults (`PTT_USERNAME=guest`, `PTT_PASSWORD=""`) with env override support
 
-## Setup
+## Quick Start
+
+### Install
 
 ```bash
+pip install git+https://github.com/asgard-ai-platform/mcp-ptt.git
+```
+
+This package is not published on PyPI yet, so install it from GitHub. The `mcp-ptt` console script is declared in `pyproject.toml`, but the built package does not currently bundle `mcp_server.py`; to run the server, use a source checkout:
+
+```bash
+git clone https://github.com/asgard-ai-platform/mcp-ptt.git
+cd mcp-ptt
 python -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
@@ -34,7 +54,46 @@ Default env:
 - `PTT_RETRY_BACKOFF_SECONDS=0.5`
 - `PTT_BOARD_POST_LIMIT_MAX=100`
 
-## Tool Contracts
+### Use with Claude Code
+
+From the cloned repo, add the server via the Claude CLI:
+
+```bash
+claude mcp add --transport stdio ptt -e PYTHONPATH=. -e PTT_CONNECTOR=web -- python mcp_server.py
+```
+
+Claude Code also auto-detects the `.mcp.json` in the repo root when you open the cloned folder.
+
+### Use with Claude Desktop
+
+Add to your `claude_desktop_config.json` (replace the path with your clone location):
+
+```json
+{
+  "mcpServers": {
+    "ptt": {
+      "command": "python",
+      "args": ["/path/to/mcp-ptt/mcp_server.py"],
+      "env": {
+        "PYTHONPATH": "/path/to/mcp-ptt",
+        "PTT_CONNECTOR": "web",
+        "PTT_USERNAME": "guest",
+        "PTT_PASSWORD": ""
+      }
+    }
+  }
+}
+```
+
+To use the `pyptt` connector with a real account, set `PTT_CONNECTOR` to `pyptt` and fill `PTT_USERNAME` / `PTT_PASSWORD` with your own credentials (for example `your-ptt-id` / `your-password`).
+
+## Tools (3)
+
+| Tool | Description |
+|------|-------------|
+| `boards_latest` | Read the latest post list from a board |
+| `article_detail` | Fetch one article by `aid` or `index`, optionally with push messages |
+| `search_keyword` | Find the latest post matching a keyword and return its article detail |
 
 ### `boards_latest(board, limit=20, offset=0)`
 
@@ -97,3 +156,7 @@ PY
 ```
 
 Expected output: three lines of `web`.
+
+## License
+
+MIT
