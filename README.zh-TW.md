@@ -26,10 +26,10 @@
 ### 安裝
 
 ```bash
-pip install git+https://github.com/asgard-ai-platform/mcp-ptt.git
+pip install mcp-ptt
 ```
 
-本套件尚未發布至 PyPI，請從 GitHub 安裝，且需要 Python 3.11 或更新版本。
+需要 Python 3.11 或更新版本。
 
 若要開發程式碼，請改用原始碼 checkout：
 
@@ -61,7 +61,7 @@ cp .env.example .env
 透過 Claude CLI 加入伺服器（`uvx` 會自動下載並執行，不需另外安裝）：
 
 ```bash
-claude mcp add --transport stdio ptt -e PTT_CONNECTOR=web -- uvx --from git+https://github.com/asgard-ai-platform/mcp-ptt.git mcp-ptt
+claude mcp add --transport stdio ptt -e PTT_CONNECTOR=web -- uvx mcp-ptt
 ```
 
 開啟 clone 下來的資料夾時，Claude Code 也會自動偵測專案根目錄的 `.mcp.json`。
@@ -75,7 +75,7 @@ claude mcp add --transport stdio ptt -e PTT_CONNECTOR=web -- uvx --from git+http
   "mcpServers": {
     "ptt": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/asgard-ai-platform/mcp-ptt.git", "mcp-ptt"],
+      "args": ["mcp-ptt"],
       "env": {
         "PTT_CONNECTOR": "web",
         "PTT_USERNAME": "guest",
