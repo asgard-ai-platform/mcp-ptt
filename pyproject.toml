@@ -40,5 +40,8 @@ mcp-ptt = "mcp_server:main"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
+[tool.setuptools]
+py-modules = ["mcp_server", "app"]
+
 [tool.setuptools.packages.find]
 include = ["auth*", "config*", "connectors*", "tools*", "utils*"]
