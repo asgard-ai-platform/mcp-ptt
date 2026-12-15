@@ -29,7 +29,9 @@ MCP server for PTT read-only workflows with two selectable connectors.
 pip install git+https://github.com/asgard-ai-platform/mcp-ptt.git
 ```
 
-This package is not published on PyPI yet, so install it from GitHub. The `mcp-ptt` console script is declared in `pyproject.toml`, but the built package does not currently bundle `mcp_server.py`; to run the server, use a source checkout:
+This package is not published on PyPI yet, so install it from GitHub. It needs Python 3.11 or newer.
+
+To work on the code, use a source checkout instead:
 
 ```bash
 git clone https://github.com/asgard-ai-platform/mcp-ptt.git
@@ -56,26 +58,25 @@ Default env:
 
 ### Use with Claude Code
 
-From the cloned repo, add the server via the Claude CLI:
+Add the server via the Claude CLI (`uvx` fetches and runs it, no separate install needed):
 
 ```bash
-claude mcp add --transport stdio ptt -e PYTHONPATH=. -e PTT_CONNECTOR=web -- python mcp_server.py
+claude mcp add --transport stdio ptt -e PTT_CONNECTOR=web -- uvx --from git+https://github.com/asgard-ai-platform/mcp-ptt.git mcp-ptt
 ```
 
 Claude Code also auto-detects the `.mcp.json` in the repo root when you open the cloned folder.
 
 ### Use with Claude Desktop
 
-Add to your `claude_desktop_config.json` (replace the path with your clone location):
+Add to your `claude_desktop_config.json`:
 
 ```json
 {
   "mcpServers": {
     "ptt": {
-      "command": "python",
-      "args": ["/path/to/mcp-ptt/mcp_server.py"],
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/asgard-ai-platform/mcp-ptt.git", "mcp-ptt"],
       "env": {
-        "PYTHONPATH": "/path/to/mcp-ptt",
         "PTT_CONNECTOR": "web",
         "PTT_USERNAME": "guest",
         "PTT_PASSWORD": ""
