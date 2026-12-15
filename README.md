@@ -26,10 +26,10 @@ MCP server for PTT read-only workflows with two selectable connectors.
 ### Install
 
 ```bash
-pip install git+https://github.com/asgard-ai-platform/mcp-ptt.git
+pip install mcp-ptt
 ```
 
-This package is not published on PyPI yet, so install it from GitHub. It needs Python 3.11 or newer.
+It needs Python 3.11 or newer.
 
 To work on the code, use a source checkout instead:
 
@@ -61,7 +61,7 @@ Default env:
 Add the server via the Claude CLI (`uvx` fetches and runs it, no separate install needed):
 
 ```bash
-claude mcp add --transport stdio ptt -e PTT_CONNECTOR=web -- uvx --from git+https://github.com/asgard-ai-platform/mcp-ptt.git mcp-ptt
+claude mcp add --transport stdio ptt -e PTT_CONNECTOR=web -- uvx mcp-ptt
 ```
 
 Claude Code also auto-detects the `.mcp.json` in the repo root when you open the cloned folder.
@@ -75,7 +75,7 @@ Add to your `claude_desktop_config.json`:
   "mcpServers": {
     "ptt": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/asgard-ai-platform/mcp-ptt.git", "mcp-ptt"],
+      "args": ["mcp-ptt"],
       "env": {
         "PTT_CONNECTOR": "web",
         "PTT_USERNAME": "guest",
